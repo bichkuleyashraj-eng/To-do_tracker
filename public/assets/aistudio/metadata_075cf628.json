@@ -1,0 +1,6 @@
+{
+  "name": "To-do Trakar",
+  "description": "100% offline habit tracker, strict today-only consistency grid, app time limit recorder, and analytics dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

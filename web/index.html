@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>To-do Trakar — Offline Fitness, Diet & Habit Tracker</title>
+  <style>
+    :root {
+      --bg: #f4f6f2;
+      --surface: #ffffff;
+      --surface-variant: #e9efe7;
+      --primary: #4b6b48;
+      --on-primary: #ffffff;
+      --primary-container: #dceadc;
+      --on-primary-container: #172d15;
+      --secondary: #c2643d;
+      --on-secondary: #ffffff;
+      --secondary-container: #ffe5d8;
+      --on-secondary-container: #3e1605;
+      --tertiary: #b57c18;
+      --on-tertiary: #ffffff;
+      --tertiary-container: #fff0cf;
+      --on-tertiary-container: #3a2400;
+      --text: #212922;
+      --text-muted: #606e60;
+      --border: #d2ddd0;
+      --border-light: #e5ece4;
+      --error: #b83a3a;
+      --shadow: 0 4px 16px rgba(33, 41, 34, 0.05);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --font-display: "Outfit", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111612;
+      --surface: #19211a;
+      --surface-variant: #242e25;
+      --primary: #9ac596;
+      --on-primary: #10280f;
+      --primary-container: #2d482b;
+      --on-primary-container: #dceadc;
+      --secondary: #f39c77;
+      --on-secondary: #481906;
+      --secondary-container: #662e17;
+      --on-secondary-container: #ffe5d8;
+      --tertiary: #e8b95b;
+      --on-tertiary: #3c2600;
+      --tertiary-container: #573b07;
+      --on-tertiary-container: #fff0cf;
+      --text: #e6ece5;
+      --text-muted: #a7b5a6;
+      --border: #3a473b;
+      --border-light: #29342a;
+      --error: #ffb4ab;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* App Shell Layout */
+    .app-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Desktop Top Nav */
+    .desktop-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #395437, #5c7c59);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .desktop-nav {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-variant);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .nav-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .bottom-nav-btn {
+      flex: 1;
+      max-width: 120px;
+      min-height: 48px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .bottom-nav-btn .nav-indicator {
+      padding: 4px 18px;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+      display: grid;
+      place-items: center;
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--primary);
+    }
+
+    .bottom-nav-btn.active .nav-indicator {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    @media (min-width: 720px) {
+      body {
+        padding-bottom: 32px;
+      }
+      .desktop-topbar {
+        display: flex;
+      }
+      .bottom-nav {
+        display: none;
+      }
+      .mobile-only-header {
+        display: none !important;
+      }
+    }
+
+    /* Common Typography & Cards */
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      letter-spacing: -0.015em;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-tonal {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: transparent;
+    }
+
+    .btn-secondary-tonal {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      border-color: transparent;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--primary);
+      padding: 6px 10px;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--error);
+      padding: 6px 10px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-variant);
+      color: var(--text);
+    }
+
+    /* Controls Bar */
+    .stepper-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 2px 4px;
+    }
+
+    .stepper-pill select {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px 8px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .stepper-pill select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-variant);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Day 10 Milestone Banner */
+    .milestone-card {
+      background: linear-gradient(100deg, var(--tertiary-container) 0%, var(--surface) 75%);
+      border: 1.5px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+    }
+
+    .milestone-badge-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-variant);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-fill.tertiary {
+      background: var(--tertiary);
+    }
+
+    .progress-fill.secondary {
+      background: var(--secondary);
+    }
+
+    /* Habit Checklist Cards */
+    .habit-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .habit-card.checked {
+      background: color-mix(in srgb, var(--primary-container) 45%, var(--surface));
+      border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+    }
+
+    .habit-card.spotlight {
+      border-width: 1.5px;
+      border-color: color-mix(in srgb, var(--tertiary) 65%, transparent);
+    }
+
+    .habit-check-wrap {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .habit-checkbox {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      color: var(--on-primary);
+      transition: all 0.16s ease;
+    }
+
+    .habit-card.checked .habit-checkbox {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .habit-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-variant);
+      color: var(--text-muted);
+    }
+
+    .chip.tertiary {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .chip.primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .chip.secondary {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+
+    .chip.error {
+      background: color-mix(in srgb, var(--error) 15%, transparent);
+      color: var(--error);
+    }
+
+    /* Matrix Table */
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+    }
+
+    table.matrix {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    table.matrix th, table.matrix td {
+      border: 1px solid var(--border-light);
+      padding: 6px 4px;
+      min-width: 34px;
+    }
+
+    table.matrix th {
+      background: var(--surface-variant);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    table.matrix .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      min-width: 165px;
+      max-width: 195px;
+      text-align: left;
+      padding: 6px 10px;
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+    table.matrix thead .sticky-col {
+      background: var(--surface-variant);
+      z-index: 4;
+    }
+
+    table.matrix .day10-col {
+      background: color-mix(in srgb, var(--tertiary-container) 50%, var(--surface)) !important;
+    }
+
+    table.matrix thead .day10-col {
+      background: var(--tertiary-container) !important;
+      color: var(--on-tertiary-container) !important;
+    }
+
+    table.matrix .selected-day-col {
+      background: color-mix(in srgb, var(--primary-container) 55%, var(--surface));
+    }
+
+    table.matrix .summary-row td {
+      background: color-mix(in srgb, var(--surface-variant) 55%, var(--surface));
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    table.matrix .summary-row .sticky-col {
+      background: color-mix(in srgb, var(--surface-variant) 80%, var(--surface));
+      font-family: var(--font-body);
+    }
+
+    .matrix-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--on-primary);
+      margin: auto;
+    }
+
+    .matrix-box.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Calories Hero */
+    .calorie-hero {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .macro-col {
+      flex: 1;
+      min-width: 210px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .preset-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--secondary);
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+
+    .meal-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    /* Dashboard Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .metrics-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .metric-pill {
+      background: var(--surface-variant);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .months-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .month-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .month-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .month-card.current {
+      border: 1.8px solid var(--primary);
+    }
+
+    /* Charts */
+    .chart-box {
+      width: 100%;
+      height: 205px;
+      position: relative;
+    }
+
+    .chart-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 22, 16, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus, .field textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .chip-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-option {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-option.selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .row-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Top Navigation -->
+    <header class="desktop-topbar">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 108 108" fill="none">
+            <path fill="#F7FAF6" d="M54,24 C37.43,24 24,37.43 24,54 C24,70.57 37.43,84 54,84 C70.57,84 84,70.57 84,54 C84,48.6 82.57,43.54 80.06,39.17 L74.2,45.03 C75.36,47.79 76,50.82 76,54 C76,66.15 66.15,76 54,76 C41.85,76 32,66.15 32,54 C32,41.85 41.85,32 54,32 C58.65,32 62.96,33.44 66.52,35.9 L72.25,30.17 C67.17,26.29 60.85,24 54,24 Z"/>
+            <path fill="#F7FAF6" d="M48.5,64.8 L38.2,54.5 L43.8,48.9 L48.5,53.6 L73.6,28.5 L79.2,34.1 Z"/>
+            <circle cx="78" cy="29.5" r="5.5" fill="#E07A5F"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">To-do Trakar</div>
+          <div class="offline-pill"><span class="offline-dot"></span>Offline Local Storage</div>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <button class="nav-pill active" data-tab="habits" onclick="setTab('habits')">Habits</button>
+        <button class="nav-pill" data-tab="calories" onclick="setTab('calories')">Calories</button>
+        <button class="nav-pill" data-tab="dashboard" onclick="setTab('dashboard')">Dashboard</button>
+      </nav>
+
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+        <span id="themeIconDesktop">🌙</span>
+      </button>
+    </header>
+
+    <!-- TAB 1: HABITS -->
+    <main id="panel-habits" class="view-panel active">
+      <div class="section-stack">
+        <!-- Mobile Header -->
+        <div class="page-header mobile-only-header">
+          <div>
+            <h1 class="page-title">To-do Trakar</h1>
+            <div class="offline-pill"><span class="offline-dot"></span>Offline Local Storage</div>
+          </div>
+          <div class="row-center">
+            <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle Theme">
+              <span id="themeIconMobile">🌙</span>
+            </button>
+            <button class="btn btn-tonal" onclick="openHabitModal(null)">+ Add Habit</button>
+          </div>
+        </div>
+
+        <!-- Month Selector + Desktop Add Habit -->
+        <div class="row-between" style="flex-wrap:wrap;">
+          <div class="stepper-pill">
+            <button class="icon-btn" onclick="stepMonth(-1)" aria-label="Previous month">◀</button>
+            <select id="monthSelect" onchange="selectMonth(parseInt(this.value, 10))" aria-label="Select month"></select>
+            <span id="yearBadge" class="mono" style="font-size:13px;font-weight:700;padding-right:6px;color:var(--text-muted);"></span>
+            <button class="icon-btn" onclick="stepMonth(1)" aria-label="Next month">▶</button>
+          </div>
+
+          <button class="btn btn-tonal" id="desktopAddHabitBtn" onclick="openHabitModal(null)">+ Add Habit</button>
+        </div>
+
+        <!-- Mode Segmented Control -->
+        <div class="segmented" role="tablist">
+          <button id="modeTodayBtn" class="active" onclick="setHabitMode('today')">✓ Today Checklist</button>
+          <button id="modeMatrixBtn" onclick="setHabitMode('matrix')">▦ Month Grid (1–31)</button>
+        </div>
+
+        <!-- Editable Day 10 Milestone Spotlight -->
+        <section class="card milestone-card" id="day10MilestoneBanner"></section>
+
+        <!-- Dynamic Today or Month Grid Container -->
+        <div id="habitsMainContainer" class="section-stack"></div>
+
+        <!-- Daily Habit Completion Area Chart -->
+        <section class="card">
+          <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap;">
+            <div>
+              <h2 style="font-size:18px;">Daily Habit Completion</h2>
+              <p class="page-subtitle" id="dailyChartSubtitle"></p>
+            </div>
+            <span class="chip tertiary" id="dailyChartMilestoneChip">Day 10 Goal</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="dailyHabitCanvas"></canvas>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: CALORIES -->
+    <main id="panel-calories" class="view-panel">
+      <div class="section-stack">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Calorie & Diet Log</h1>
+            <p class="page-subtitle">Track meals, macros & daily deficit offline</p>
+          </div>
+          <button class="btn btn-secondary-tonal" onclick="openMealModal(null)">+ Log Meal</button>
+        </div>
+
+        <!-- Date Stepper -->
+        <div class="card" style="padding:8px 12px;">
+          <div class="row-between">
+            <div class="row-center">
+              <button class="icon-btn" onclick="stepDay(-1)" aria-label="Previous day">◀</button>
+              <strong id="calorieDateLabel" style="font-size:15px;"></strong>
+              <button class="icon-btn" onclick="stepDay(1)" aria-label="Next day">▶</button>
+            </div>
+            <button class="btn btn-ghost" onclick="jumpToToday()">Today</button>
+          </div>
+        </div>
+
+        <!-- Calorie Arc Hero & Macros -->
+        <section class="card" id="calorieHeroCard"></section>
+
+        <!-- Quick Presets -->
+        <div>
+          <h3 style="font-size:15px;margin-bottom:8px;">Quick Log Presets (1-Tap)</h3>
+          <div class="preset-row" id="quickPresetsRow"></div>
+        </div>
+
+        <!-- Logged Meals -->
+        <div class="row-between">
+          <h2 style="font-size:18px;" id="mealsCountHeading">Meals Logged</h2>
+          <span class="mono" style="font-weight:700;color:var(--secondary);" id="mealsTotalKcal">0 kcal</span>
+        </div>
+        <div id="mealsListContainer" class="section-stack"></div>
+
+        <!-- Monthly Calorie Intake vs Goal Chart -->
+        <section class="card">
+          <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap;">
+            <div>
+              <h2 style="font-size:18px;">Calorie Intake vs Goal</h2>
+              <p class="page-subtitle" id="calorieChartSubtitle"></p>
+            </div>
+            <span class="chip secondary mono" id="calorieAvgBadge">Avg 0 kcal</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="calorieBarCanvas"></canvas>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 3: DASHBOARD -->
+    <main id="panel-dashboard" class="view-panel">
+      <div class="section-stack">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Fitness & Diet Dashboard</h1>
+            <p class="page-subtitle" id="dashboardSubtitle">Overview • Habits, Calories & Long-Term Metrics</p>
+          </div>
+        </div>
+
+        <!-- KPI Bento Grid -->
+        <div class="kpi-grid" id="dashboardKpiGrid"></div>
+
+        <!-- Dashboard Calorie Logging & Trend Card -->
+        <section class="card">
+          <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap;">
+            <div>
+              <h2 style="font-size:18px;">Calorie Logging & Trend</h2>
+              <p class="page-subtitle" id="dashCalorieSubtitle"></p>
+            </div>
+            <button class="btn btn-secondary-tonal" onclick="openMealModal(null)">+ Log</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="dashCalorieCanvas"></canvas>
+          </div>
+        </section>
+
+        <!-- Editable Long-Term Health Metrics & Day 10 Milestone -->
+        <section class="card" id="dashHealthMetricsCard"></section>
+
+        <!-- Yearly Habit Consistency Chart -->
+        <section class="card">
+          <div style="margin-bottom:10px;">
+            <h2 style="font-size:18px;">Yearly Habit Consistency</h2>
+            <p class="page-subtitle" id="yearlyChartSubtitle">Monthly Completion % (Jan – Dec)</p>
+          </div>
+          <div class="chart-box">
+            <canvas id="yearlyHabitCanvas"></canvas>
+          </div>
+        </section>
+
+        <!-- 12-Month Breakdown -->
+        <h2 style="font-size:18px;">12-Month Breakdown</h2>
+        <div class="months-grid" id="monthsBreakdownGrid"></div>
+
+        <!-- Local Storage Backup Tools -->
+        <section class="card">
+          <div class="row-between" style="flex-wrap:wrap;">
+            <div>
+              <h3 style="font-size:15px;">Offline Data Backup</h3>
+              <p class="page-subtitle">All data is saved automatically in your device's localStorage.</p>
+            </div>
+            <div class="row-center">
+              <button class="btn" onclick="exportBackupJson()">Export JSON</button>
+              <label class="btn" style="cursor:pointer;">
+                Import JSON
+                <input type="file" accept="application/json" onchange="importBackupJson(event)" style="display:none;" />
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <button class="bottom-nav-btn active" data-tab="habits" onclick="setTab('habits')">
+      <span class="nav-indicator">✓</span>
+      <span>Habits</span>
+    </button>
+    <button class="bottom-nav-btn" data-tab="calories" onclick="setTab('calories')">
+      <span class="nav-indicator">🔥</span>
+      <span>Calories</span>
+    </button>
+    <button class="bottom-nav-btn" data-tab="dashboard" onclick="setTab('dashboard')">
+      <span class="nav-indicator">📊</span>
+      <span>Dashboard</span>
+    </button>
+  </nav>
+
+  <!-- MODAL 1: EDIT / ADD HABIT -->
+  <div class="modal-backdrop" id="habitModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
+      <h2 id="habitModalTitle">Edit Habit & Milestone</h2>
+      <div class="field">
+        <label for="habitNameInput">Habit Name</label>
+        <input id="habitNameInput" type="text" placeholder="e.g., Cold Shower or Sleep 9:00 PM" />
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <div class="chip-picker" id="habitCategoryPicker"></div>
+      </div>
+      <div class="field">
+        <label>Monthly Target Days (Editable)</label>
+        <div class="chip-picker" style="margin-bottom:6px;">
+          <button type="button" class="chip-option" onclick="setGoalPreset('10')">Day 10 Goal</button>
+          <button type="button" class="chip-option" onclick="setGoalPreset('21')">21 Days</button>
+          <button type="button" class="chip-option" onclick="setGoalPreset('')">Full Month</button>
+        </div>
+        <input id="habitGoalInput" type="number" min="1" max="31" placeholder="Leave blank for full month" />
+      </div>
+      <div class="field">
+        <label for="habitNoteInput">Long-Term Health Metric / Milestone Note</label>
+        <textarea id="habitNoteInput" rows="2" placeholder="e.g., Day 10 milestone: consistent recovery & sleep"></textarea>
+      </div>
+      <label class="row-between" style="cursor:pointer;">
+        <div>
+          <strong style="font-size:13px;">Day 10 Milestone Spotlight</strong>
+          <p class="page-subtitle">Highlight this habit on Dashboard milestones</p>
+        </div>
+        <input id="habitSpotlightInput" type="checkbox" style="width:20px;height:20px;accent-color:var(--tertiary);" />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger-ghost" id="deleteHabitBtn" onclick="deleteEditingHabit()" style="margin-right:auto;display:none;">Delete</button>
+        <button type="button" class="btn" onclick="closeModal('habitModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveHabitFromModal()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LOG / EDIT MEAL CALORIES -->
+  <div class="modal-backdrop" id="mealModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mealModalTitle">
+      <h2 id="mealModalTitle">Log Meal Calories</h2>
+      <div class="field">
+        <label for="mealNameInput">Meal / Food Name</label>
+        <input id="mealNameInput" type="text" placeholder="e.g., Oats, Banana & Almonds" />
+      </div>
+      <div class="field">
+        <label>Meal Type</label>
+        <div class="chip-picker" id="mealTypePicker"></div>
+      </div>
+      <div class="field">
+        <label for="mealCaloriesInput">Calories (kcal)</label>
+        <input id="mealCaloriesInput" type="number" min="1" max="9999" placeholder="e.g., 450" />
+      </div>
+      <div class="field">
+        <label>Optional Macros (grams)</label>
+        <div class="field-row-3">
+          <input id="mealProteinInput" type="number" min="0" placeholder="Protein" />
+          <input id="mealCarbsInput" type="number" min="0" placeholder="Carbs" />
+          <input id="mealFatInput" type="number" min="0" placeholder="Fat" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal('mealModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveMealFromModal()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: EDIT HEALTH METRICS & DAY 10 MILESTONE -->
+  <div class="modal-backdrop" id="metricsModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2>Health Metrics & Day 10 Milestone</h2>
+      <div class="field-row">
+        <div class="field">
+          <label for="metricCalGoal">Daily Calorie Goal</label>
+          <input id="metricCalGoal" type="number" min="800" max="8000" />
+        </div>
+        <div class="field">
+          <label for="metricProtGoal">Protein Goal (g)</label>
+          <input id="metricProtGoal" type="number" min="20" max="400" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="metricCurrWeight">Current Weight (kg)</label>
+          <input id="metricCurrWeight" type="number" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="metricTargetWeight">Target Weight (kg)</label>
+          <input id="metricTargetWeight" type="number" step="0.1" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="metricWater">Water Target (L/day)</label>
+          <input id="metricWater" type="number" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="metricMilestoneDay">Milestone Day (1–31)</label>
+          <input id="metricMilestoneDay" type="number" min="1" max="31" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="metricMilestoneTitle">Day 10 Milestone Title</label>
+        <input id="metricMilestoneTitle" type="text" />
+      </div>
+      <div class="field">
+        <label for="metricMilestoneNotes">Long-Term Milestone Notes</label>
+        <textarea id="metricMilestoneNotes" rows="2"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal('metricsModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveMetricsFromModal()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "todoTrakarOfflineData_v1";
+    const THEME_KEY = "todoTrakarTheme";
+
+    const MONTH_NAMES = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    const MONTH_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const DAYS_OF_WEEK = ["Su","Mo","Tu","We","Th","Fr","Sa"];
+    const HABIT_CATEGORIES = ["Fitness","Diet","Routine","Study","Focus","Mind","Milestone"];
+    const MEAL_TYPES = ["Breakfast","Lunch","Dinner","Snack"];
+
+    const QUICK_PRESETS = [
+      { name: "Oats & Fruit", mealType: "Breakfast", calories: 340, protein: 12, carbs: 58, fat: 6 },
+      { name: "Eggs & Toast", mealType: "Breakfast", calories: 380, protein: 22, carbs: 32, fat: 16 },
+      { name: "Chicken & Rice Bowl", mealType: "Lunch", calories: 540, protein: 42, carbs: 56, fat: 12 },
+      { name: "Dal, Roti & Salad", mealType: "Lunch", calories: 460, protein: 18, carbs: 68, fat: 10 },
+      { name: "Protein Shake", mealType: "Snack", calories: 220, protein: 28, carbs: 12, fat: 4 },
+      { name: "Grilled Paneer & Veggies", mealType: "Dinner", calories: 430, protein: 26, carbs: 24, fat: 22 }
+    ];
+
+    function defaultHabits() {
+      return [
+        { id: 1, name: "Wake up at 04:00 AM", category: "Routine", goalDaysPerMonth: 0, milestoneNote: "Consistent early wake-up rhythm", isMilestoneSpotlight: false },
+        { id: 2, name: "Exercise 1.0 hr (5:00 AM)", category: "Fitness", goalDaysPerMonth: 0, milestoneNote: "Strength + cardio endurance build", isMilestoneSpotlight: false },
+        { id: 3, name: "One sub 1.5 hr", category: "Study", goalDaysPerMonth: 0, milestoneNote: "Deep focus session #1", isMilestoneSpotlight: false },
+        { id: 4, name: "Two sub 1.5 hr", category: "Study", goalDaysPerMonth: 0, milestoneNote: "Deep focus session #2", isMilestoneSpotlight: false },
+        { id: 5, name: "College work + background 7.0 hr", category: "Study", goalDaysPerMonth: 0, milestoneNote: "Coursework & project consistency", isMilestoneSpotlight: false },
+        { id: 6, name: "Three sub 1.5 hr (03:30 PM)", category: "Study", goalDaysPerMonth: 0, milestoneNote: "Afternoon study block", isMilestoneSpotlight: false },
+        { id: 7, name: "Coding 2.0 hr", category: "Focus", goalDaysPerMonth: 0, milestoneNote: "Daily engineering practice", isMilestoneSpotlight: false },
+        { id: 8, name: "Social Media Detox", category: "Mind", goalDaysPerMonth: 0, milestoneNote: "Zero mindless scrolling", isMilestoneSpotlight: false },
+        { id: 9, name: "Note day 15.0 min", category: "Mind", goalDaysPerMonth: 0, milestoneNote: "Daily reflection & diet review", isMilestoneSpotlight: false },
+        { id: 10, name: "Cold Shower or Sleep 9:00 PM", category: "Milestone", goalDaysPerMonth: 10, milestoneNote: "Day 10 Health Milestone: Editable recovery & sleep goal", isMilestoneSpotlight: true }
+      ];
+    }
+
+    function defaultProfile() {
+      return {
+        dailyCalorieGoal: 2000,
+        dailyProteinGoal: 120,
+        currentWeightKg: 70.0,
+        targetWeightKg: 66.0,
+        dailyWaterTargetLiters: 3.0,
+        day10CheckpointDay: 10,
+        day10MilestoneTitle: "Day 10 Fitness & Diet Checkpoint",
+        day10MilestoneNotes: "Cold shower, sleep by 9:00 PM, stay within calorie target & complete daily workouts."
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            habits: Array.isArray(parsed.habits) && parsed.habits.length ? parsed.habits : defaultHabits(),
+            habitLogs: parsed.habitLogs || {}, // key: `${year}-${month}-${day}-${habitId}` => true
+            calories: Array.isArray(parsed.calories) ? parsed.calories : [],
+            profile: { ...defaultProfile(), ...(parsed.profile || {}) }
+          };
+        }
+      } catch (e) {}
+      return {
+        habits: defaultHabits(),
+        habitLogs: {},
+        calories: [],
+        profile: defaultProfile()
+      };
+    }
+
+    let store = loadState();
+    const now = new Date();
+    let ui = {
+      tab: "habits",
+      habitMode: "today",
+      year: now.getFullYear(),
+      month: now.getMonth(),
+      day: now.getDate(),
+      editingHabitId: null,
+      selectedHabitCategory: "Fitness",
+      editingMealId: null,
+      selectedMealType: "Lunch"
+    };
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    }
+
+    function daysInMonth(year, month) {
+      return new Date(year, month + 1, 0).getDate();
+    }
+
+    function dayOfWeekShort(year, month, day) {
+      return DAYS_OF_WEEK[new Date(year, month, day).getDay()];
+    }
+
+    function logKey(year, month, day, habitId) {
+      return `${year}-${month}-${day}-${habitId}`;
+    }
+
+    function isHabitDone(year, month, day, habitId) {
+      return Boolean(store.habitLogs[logKey(year, month, day, habitId)]);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* Theme Handling */
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      updateThemeIcons();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        localStorage.setItem(THEME_KEY, "light");
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem(THEME_KEY, "dark");
+      }
+      updateThemeIcons();
+      renderChartsOnly();
+    }
+
+    function updateThemeIcons() {
+      const icon = document.documentElement.getAttribute("data-theme") === "dark" ? "☀️" : "🌙";
+      document.getElementById("themeIconDesktop").textContent = icon;
+      document.getElementById("themeIconMobile").textContent = icon;
+    }
+
+    /* Navigation & Date Controls */
+    function setTab(tab) {
+      ui.tab = tab;
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(`panel-${tab}`).classList.add("active");
+      document.querySelectorAll("[data-tab]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      renderAll();
+    }
+
+    function setHabitMode(mode) {
+      ui.habitMode = mode;
+      document.getElementById("modeTodayBtn").classList.toggle("active", mode === "today");
+      document.getElementById("modeMatrixBtn").classList.toggle("active", mode === "matrix");
+      renderHabitsTab();
+    }
+
+    function selectMonth(monthIdx) {
+      ui.month = Math.max(0, Math.min(11, monthIdx));
+      const maxD = daysInMonth(ui.year, ui.month);
+      if (ui.day > maxD) ui.day = maxD;
+      renderAll();
+    }
+
+    function stepMonth(delta) {
+      let m = ui.month + delta;
+      let y = ui.year;
+      if (m < 0) { m = 11; y -= 1; }
+      else if (m > 11) { m = 0; y += 1; }
+      ui.month = m;
+      ui.year = y;
+      const maxD = daysInMonth(ui.year, ui.month);
+      if (ui.day > maxD) ui.day = maxD;
+      renderAll();
+    }
+
+    function selectDay(day) {
+      const maxD = daysInMonth(ui.year, ui.month);
+      ui.day = Math.max(1, Math.min(maxD, day));
+      renderAll();
+    }
+
+    function stepDay(delta) {
+      const d = new Date(ui.year, ui.month, ui.day + delta);
+      ui.year = d.getFullYear();
+      ui.month = d.getMonth();
+      ui.day = d.getDate();
+      renderAll();
+    }
+
+    function jumpToToday() {
+      const t = new Date();
+      ui.year = t.getFullYear();
+      ui.month = t.getMonth();
+      ui.day = t.getDate();
+      renderAll();
+    }
+
+    function jumpToMonthInHabits(mIdx) {
+      selectMonth(mIdx);
+      setTab("habits");
+    }
+
+    /* Habit Actions */
+    function toggleHabit(habitId, day) {
+      const key = logKey(ui.year, ui.month, day, habitId);
+      if (store.habitLogs[key]) {
+        delete store.habitLogs[key];
+      } else {
+        store.habitLogs[key] = true;
+      }
+      persist();
+      renderAll();
+    }
+
+    /* Computed Stats Helpers */
+    function computeMonthStats(year, month) {
+      const totalDays = daysInMonth(year, month);
+      const habits = store.habits;
+      const totalHabits = habits.length;
+
+      const habitSummaries = habits.map(h => {
+        let done = 0;
+        for (let d = 1; d <= totalDays; d++) {
+          if (isHabitDone(year, month, d, h.id)) done++;
+        }
+        const effectiveGoal = h.goalDaysPerMonth > 0 ? h.goalDaysPerMonth : totalDays;
+        const pct = effectiveGoal > 0 ? Math.min(100, Math.round((done / effectiveGoal) * 100)) : 0;
+        return { habit: h, completedDays: done, effectiveGoalDays: effectiveGoal, pct };
+      });
+
+      const daySummaries = [];
+      let totalDoneChecks = 0;
+      for (let d = 1; d <= totalDays; d++) {
+        let done = 0;
+        habits.forEach(h => {
+          if (isHabitDone(year, month, d, h.id)) done++;
+        });
+        totalDoneChecks += done;
+        const pct = totalHabits > 0 ? Math.round((done / totalHabits) * 100) : 0;
+        daySummaries.push({
+          day: d,
+          dow: dayOfWeekShort(year, month, d),
+          done,
+          notDone: Math.max(0, totalHabits - done),
+          pct
+        });
+      }
+
+      const monthPossible = totalHabits * totalDays;
+      const monthOverallPct = monthPossible > 0 ? Math.round((totalDoneChecks / monthPossible) * 100) : 0;
+
+      // Streak ending at ui.day
+      let streak = 0;
+      let checkDay = ui.day;
+      if (daySummaries[checkDay - 1] && daySummaries[checkDay - 1].done === 0 && checkDay > 1) {
+        checkDay -= 1;
+      }
+      while (checkDay >= 1 && daySummaries[checkDay - 1] && daySummaries[checkDay - 1].done > 0) {
+        streak++;
+        checkDay--;
+      }
+
+      const spotlight = habitSummaries.find(s => s.habit.isMilestoneSpotlight) || habitSummaries[9];
+      const milestoneAchieved = spotlight
+        ? spotlight.completedDays
+        : daySummaries.filter(d => d.pct >= 50).length;
+
+      // Calories for month
+      const dailyCalories = [];
+      for (let d = 1; d <= totalDays; d++) {
+        const sum = store.calories
+          .filter(c => c.year === year && c.month === month && c.day === d)
+          .reduce((acc, c) => acc + c.calories, 0);
+        dailyCalories.push(sum);
+      }
+      const loggedDays = dailyCalories.filter(v => v > 0);
+      const avgDailyCalories = loggedDays.length
+        ? Math.round(loggedDays.reduce((a, b) => a + b, 0) / loggedDays.length)
+        : 0;
+
+      return {
+        totalDays,
+        habitSummaries,
+        daySummaries,
+        monthOverallPct,
+        totalDoneChecks,
+        streak,
+        milestoneAchieved,
+        dailyCalories,
+        avgDailyCalories
+      };
+    }
+
+    function getDayMeals(year, month, day) {
+      return store.calories
+        .filter(c => c.year === year && c.month === month && c.day === day)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    /* Render Month Select */
+    function syncMonthSelect() {
+      const sel = document.getElementById("monthSelect");
+      if (!sel.options.length) {
+        MONTH_NAMES.forEach((name, idx) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          opt.textContent = name;
+          sel.appendChild(opt);
+        });
+      }
+      sel.value = ui.month;
+      document.getElementById("yearBadge").textContent = ui.year;
+    }
+
+    /* Render Tab 1: Habits */
+    function renderHabitsTab() {
+      syncMonthSelect();
+      const stats = computeMonthStats(ui.year, ui.month);
+      const profile = store.profile;
+      const monthName = MONTH_NAMES[ui.month];
+      const targetDay = Math.max(1, profile.day10CheckpointDay || 10);
+      const mPct = Math.min(100, Math.round((stats.milestoneAchieved / targetDay) * 100));
+
+      // Day 10 Milestone Banner
+      document.getElementById("day10MilestoneBanner").innerHTML = `
+        <div class="row-between" style="margin-bottom:8px;">
+          <div class="row-center" style="min-width:0;flex:1;">
+            <div class="milestone-badge-icon">⚑</div>
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                ${escapeHtml(profile.day10MilestoneTitle)}
+              </div>
+              <div style="font-size:12px;font-weight:600;color:var(--tertiary);">
+                Day ${targetDay} Editable Milestone • ${stats.milestoneAchieved}/${targetDay} days
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-ghost" style="color:var(--tertiary);" onclick="openMetricsModal()">✎ Edit</button>
+        </div>
+        ${profile.day10MilestoneNotes ? `<p class="page-subtitle" style="margin-bottom:8px;">${escapeHtml(profile.day10MilestoneNotes)}</p>` : ""}
+        <div class="row-center">
+          <div class="progress-track" style="flex:1;"><div class="progress-fill tertiary" style="width:${mPct}%"></div></div>
+          <span class="mono" style="font-size:11px;font-weight:700;color:var(--tertiary);">${mPct}%</span>
+        </div>
+      `;
+
+      const container = document.getElementById("habitsMainContainer");
+      if (ui.habitMode === "today") {
+        const daySum = stats.daySummaries[ui.day - 1] || { done: 0, pct: 0, dow: "" };
+        let html = `
+          <div class="card">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div class="row-center">
+                <button class="icon-btn" onclick="stepDay(-1)" aria-label="Previous day">◀</button>
+                <div>
+                  <div style="font-weight:700;font-size:15px;">${daySum.dow}, ${monthName} ${ui.day}</div>
+                  <div class="page-subtitle">${daySum.done} of ${store.habits.length} habits done</div>
+                </div>
+                <button class="icon-btn" onclick="stepDay(1)" aria-label="Next day">▶</button>
+              </div>
+              <span class="chip primary mono" style="font-size:14px;padding:6px 12px;">${daySum.pct}%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${daySum.pct}%"></div></div>
+          </div>
+        `;
+
+        stats.habitSummaries.forEach((s, idx) => {
+          const checked = isHabitDone(ui.year, ui.month, ui.day, s.habit.id);
+          const isH10 = idx === 9 || s.habit.isMilestoneSpotlight;
+          html += `
+            <div class="habit-card ${checked ? "checked" : ""} ${isH10 ? "spotlight" : ""}">
+              <div class="habit-check-wrap" onclick="toggleHabit(${s.habit.id}, ${ui.day})" role="checkbox" aria-checked="${checked}">
+                <div class="habit-checkbox">${checked ? "✓" : ""}</div>
+              </div>
+              <div class="habit-body" onclick="toggleHabit(${s.habit.id}, ${ui.day})">
+                <div class="row-center" style="gap:6px;margin-bottom:3px;">
+                  <span class="mono" style="font-size:11px;color:${isH10 ? "var(--tertiary)" : "var(--text-muted)"};">#${idx + 1}</span>
+                  <span class="chip ${isH10 ? "tertiary" : ""}">
+                    ${isH10 ? `Day ${s.effectiveGoalDays} Editable` : escapeHtml(s.habit.category)}
+                  </span>
+                </div>
+                <div style="font-weight:600;font-size:15px;">${escapeHtml(s.habit.name)}</div>
+                ${s.habit.milestoneNote ? `<div class="page-subtitle" style="margin:2px 0 4px;">${escapeHtml(s.habit.milestoneNote)}</div>` : ""}
+                <div class="row-center" style="margin-top:4px;">
+                  <div class="progress-track" style="height:5px;flex:1;">
+                    <div class="progress-fill ${isH10 ? "tertiary" : ""}" style="width:${s.pct}%"></div>
+                  </div>
+                  <span class="mono" style="font-size:11px;color:var(--text-muted);">${s.completedDays}/${s.effectiveGoalDays}</span>
+                </div>
+              </div>
+              <button class="icon-btn" onclick="openHabitModal(${s.habit.id})" title="Edit habit" aria-label="Edit habit" style="color:${isH10 ? "var(--tertiary)" : "var(--text-muted)"}">✎</button>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+      } else {
+        // Full 1-31 Spreadsheet Matrix
+        const cpDay = profile.day10CheckpointDay || 10;
+        let thead1 = `<tr><th class="sticky-col">My Habits (Click to Edit)</th>`;
+        let thead2 = `<tr><th class="sticky-col">Days</th>`;
+        stats.daySummaries.forEach(d => {
+          const cls = d.day === cpDay ? "day10-col" : (d.day === ui.day ? "selected-day-col" : "");
+          thead1 += `<th class="${cls}">${d.dow}</th>`;
+          thead2 += `<th class="${cls}" style="cursor:pointer;" onclick="selectDay(${d.day})">${d.day}</th>`;
+        });
+        thead1 += `<th>Goal</th><th>Act</th><th>%</th></tr>`;
+        thead2 += `<th></th><th></th><th></th></tr>`;
+
+        let tbody = "";
+        stats.habitSummaries.forEach((s, idx) => {
+          const isH10 = idx === 9 || s.habit.isMilestoneSpotlight;
+          tbody += `<tr><td class="sticky-col" style="cursor:pointer;color:${isH10 ? "var(--tertiary)" : "var(--text)"};" onclick="openHabitModal(${s.habit.id})">${idx + 1}. ${escapeHtml(s.habit.name)}</td>`;
+          for (let d = 1; d <= stats.totalDays; d++) {
+            const checked = isHabitDone(ui.year, ui.month, d, s.habit.id);
+            const cls = d === cpDay ? "day10-col" : "";
+            tbody += `<td class="${cls}"><span class="matrix-box ${checked ? "checked" : ""}" onclick="toggleHabit(${s.habit.id}, ${d})">${checked ? "✓" : ""}</span></td>`;
+          }
+          tbody += `<td class="mono">${s.effectiveGoalDays}</td><td class="mono" style="color:var(--primary);font-weight:700;">${s.completedDays}</td><td class="mono">${s.pct}%</td></tr>`;
+        });
+
+        // Summary rows
+        tbody += `<tr class="summary-row"><td class="sticky-col">Progress %</td>`;
+        stats.daySummaries.forEach(d => tbody += `<td>${d.pct}%</td>`);
+        tbody += `<td colspan="3"></td></tr>`;
+
+        tbody += `<tr class="summary-row"><td class="sticky-col">Done</td>`;
+        stats.daySummaries.forEach(d => tbody += `<td style="color:var(--primary);">${d.done}</td>`);
+        tbody += `<td colspan="3"></td></tr>`;
+
+        tbody += `<tr class="summary-row"><td class="sticky-col">Not Done</td>`;
+        stats.daySummaries.forEach(d => tbody += `<td style="color:var(--text-muted);">${d.notDone}</td>`);
+        tbody += `<td colspan="3"></td></tr>`;
+
+        container.innerHTML = `
+          <div class="card" style="padding:12px;">
+            <p class="page-subtitle" style="margin-bottom:8px;">Scroll horizontally across all ${stats.totalDays} days • Click any habit name to edit</p>
+            <div class="table-scroll">
+              <table class="matrix">
+                <thead>${thead1}${thead2}</thead>
+                <tbody>${tbody}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("dailyChartSubtitle").textContent = `${monthName} ${ui.year} • Month Avg ${stats.monthOverallPct}%`;
+      document.getElementById("dailyChartMilestoneChip").textContent = `Day ${targetDay} Goal`;
+
+      drawSmoothAreaChart(
+        "dailyHabitCanvas",
+        stats.daySummaries.map(d => d.pct),
+        stats.daySummaries.map(d => String(d.day)),
+        ui.day - 1,
+        targetDay
+      );
+    }
+
+    /* Render Tab 2: Calories */
+    function renderCaloriesTab() {
+      const stats = computeMonthStats(ui.year, ui.month);
+      const profile = store.profile;
+      const monthName = MONTH_NAMES[ui.month];
+      const dow = dayOfWeekShort(ui.year, ui.month, ui.day);
+      document.getElementById("calorieDateLabel").textContent = `${dow}, ${monthName} ${ui.day}, ${ui.year}`;
+
+      const meals = getDayMeals(ui.year, ui.month, ui.day);
+      const consumed = meals.reduce((a, m) => a + m.calories, 0);
+      const protein = meals.reduce((a, m) => a + (m.protein || 0), 0);
+      const carbs = meals.reduce((a, m) => a + (m.carbs || 0), 0);
+      const fat = meals.reduce((a, m) => a + (m.fat || 0), 0);
+      const goal = profile.dailyCalorieGoal || 2000;
+      const remaining = goal - consumed;
+      const pct = Math.min(1, goal > 0 ? consumed / goal : 0);
+      const radius = 62;
+      const circumference = 2 * Math.PI * radius;
+      const arcMax = circumference * 0.75; // 270 deg
+      const dashOffset = arcMax * (1 - pct);
+      const ringColor = consumed > goal ? "var(--error)" : "var(--secondary)";
+
+      document.getElementById("calorieHeroCard").innerHTML = `
+        <div class="calorie-hero">
+          <div class="gauge-wrap">
+            <svg width="152" height="152" viewBox="0 0 152 152">
+              <circle cx="76" cy="76" r="${radius}" fill="none" stroke="var(--surface-variant)" stroke-width="13"
+                stroke-dasharray="${arcMax} ${circumference}" stroke-linecap="round" transform="rotate(135 76 76)" />
+              <circle cx="76" cy="76" r="${radius}" fill="none" stroke="${ringColor}" stroke-width="13"
+                stroke-dasharray="${arcMax} ${circumference}" stroke-dashoffset="${dashOffset}" stroke-linecap="round"
+                transform="rotate(135 76 76)" style="transition: stroke-dashoffset 0.35s ease;" />
+            </svg>
+            <div class="gauge-center">
+              <div class="mono" style="font-size:24px;font-weight:700;">${consumed}</div>
+              <div style="font-size:11px;color:var(--text-muted);">of ${goal} kcal</div>
+            </div>
+          </div>
+
+          <div class="macro-col">
+            <div>
+              <span class="chip ${remaining >= 0 ? "primary" : "error"} mono" style="font-size:13px;padding:5px 10px;">
+                ${remaining >= 0 ? `${remaining} kcal left` : `${-remaining} kcal over`}
+              </span>
+            </div>
+            ${renderMacroRow("Protein", protein, profile.dailyProteinGoal || 120, "")}
+            ${renderMacroRow("Carbs", carbs, 240, "secondary")}
+            ${renderMacroRow("Fat", fat, 70, "tertiary")}
+            <div>
+              <button class="btn btn-ghost" style="padding-left:0;" onclick="openMetricsModal()">✎ Edit Daily Goal</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Quick Presets
+      document.getElementById("quickPresetsRow").innerHTML = QUICK_PRESETS.map((p, idx) => `
+        <button class="preset-chip" onclick="quickAddPreset(${idx})">
+          <span style="color:var(--secondary);">🔥</span>
+          <span>${escapeHtml(p.name)} • ${p.calories} kcal</span>
+        </button>
+      `).join("");
+
+      // Logged Meals List
+      document.getElementById("mealsCountHeading").textContent = `Meals Logged (${meals.length})`;
+      document.getElementById("mealsTotalKcal").textContent = `${consumed} kcal total`;
+
+      const mealsContainer = document.getElementById("mealsListContainer");
+      if (!meals.length) {
+        mealsContainer.innerHTML = `
+          <div class="card empty-state">
+            <div style="font-size:32px;margin-bottom:6px;">🥗</div>
+            <div style="font-weight:700;color:var(--text);margin-bottom:4px;">No meals logged for this day yet</div>
+            <p class="page-subtitle">Tap '+ Log Meal' or pick a 1-tap preset above to track your dietary calories offline.</p>
+          </div>
+        `;
+      } else {
+        mealsContainer.innerHTML = meals.map(m => `
+          <div class="meal-card">
+            <div style="flex:1;min-width:0;">
+              <div class="row-center" style="margin-bottom:4px;">
+                <span class="chip secondary">${escapeHtml(m.mealType)}</span>
+                <span class="mono" style="font-weight:700;font-size:13px;color:var(--secondary);">${m.calories} kcal</span>
+              </div>
+              <div style="font-weight:600;font-size:15px;">${escapeHtml(m.mealName)}</div>
+              ${(m.protein || m.carbs || m.fat) ? `<div class="mono" style="font-size:11px;color:var(--text-muted);margin-top:2px;">P ${m.protein || 0}g • C ${m.carbs || 0}g • F ${m.fat || 0}g</div>` : ""}
+            </div>
+            <button class="icon-btn" onclick="openMealModal(${m.id})" aria-label="Edit meal">✎</button>
+            <button class="icon-btn" onclick="deleteMeal(${m.id})" aria-label="Delete meal" style="color:var(--error);">🗑</button>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("calorieChartSubtitle").textContent = `${monthName} ${ui.year} • Dashed line: ${goal} kcal goal`;
+      document.getElementById("calorieAvgBadge").textContent = `Avg ${stats.avgDailyCalories} kcal`;
+
+      drawCalorieBarChart("calorieBarCanvas", stats.dailyCalories, goal, ui.day - 1);
+    }
+
+    function renderMacroRow(label, grams, target, barClass) {
+      const pct = Math.min(100, target > 0 ? Math.round((grams / target) * 100) : 0);
+      return `
+        <div>
+          <div class="row-between" style="font-size:12px;margin-bottom:3px;">
+            <span style="color:var(--text-muted);">${label}</span>
+            <span class="mono" style="font-weight:600;">${grams}g / ${target}g</span>
+          </div>
+          <div class="progress-track" style="height:5px;">
+            <div class="progress-fill ${barClass}" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function quickAddPreset(idx) {
+      const p = QUICK_PRESETS[idx];
+      if (!p) return;
+      store.calories.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        year: ui.year,
+        month: ui.month,
+        day: ui.day,
+        mealName: p.name,
+        mealType: p.mealType,
+        calories: p.calories,
+        protein: p.protein,
+        carbs: p.carbs,
+        fat: p.fat,
+        createdAt: Date.now()
+      });
+      persist();
+      renderAll();
+    }
+
+    function deleteMeal(id) {
+      store.calories = store.calories.filter(m => m.id !== id);
+      persist();
+      renderAll();
+    }
+
+    /* Render Tab 3: Dashboard */
+    function renderDashboardTab() {
+      const stats = computeMonthStats(ui.year, ui.month);
+      const profile = store.profile;
+      const monthName = MONTH_NAMES[ui.month];
+      const todayMeals = getDayMeals(ui.year, ui.month, ui.day);
+      const todayCals = todayMeals.reduce((a, m) => a + m.calories, 0);
+      const todayDone = (stats.daySummaries[ui.day - 1] || { done: 0 }).done;
+      const cpDay = profile.day10CheckpointDay || 10;
+
+      document.getElementById("dashboardSubtitle").textContent = `${ui.year} Overview • Habits, Calories & Long-Term Metrics`;
+
+      document.getElementById("dashboardKpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <span style="font-size:12px;font-weight:600;color:var(--primary);">✓ ${monthName} Habits</span>
+          <div class="kpi-value">${stats.monthOverallPct}%</div>
+          <span class="page-subtitle">${todayDone}/${store.habits.length} today</span>
+        </div>
+        <div class="kpi-card">
+          <span style="font-size:12px;font-weight:600;color:var(--secondary);">🔥 Today's Calories</span>
+          <div class="kpi-value">${todayCals}</div>
+          <span class="page-subtitle">Goal ${profile.dailyCalorieGoal} kcal</span>
+        </div>
+        <div class="kpi-card">
+          <span style="font-size:12px;font-weight:600;color:var(--primary);">⚡ Active Streak</span>
+          <div class="kpi-value">${stats.streak}d</div>
+          <span class="page-subtitle">Consecutive days</span>
+        </div>
+        <div class="kpi-card">
+          <span style="font-size:12px;font-weight:600;color:var(--tertiary);">⚑ Day ${cpDay} Goal</span>
+          <div class="kpi-value">${stats.milestoneAchieved}/${cpDay}</div>
+          <span class="page-subtitle">Editable milestone</span>
+        </div>
+      `;
+
+      document.getElementById("dashCalorieSubtitle").textContent =
+        `${monthName} Avg: ${stats.avgDailyCalories} kcal/day • Goal: ${profile.dailyCalorieGoal} kcal`;
+      drawCalorieBarChart("dashCalorieCanvas", stats.dailyCalories, profile.dailyCalorieGoal, ui.day - 1);
+
+      document.getElementById("dashHealthMetricsCard").innerHTML = `
+        <div class="row-between" style="margin-bottom:10px;">
+          <h2 style="font-size:18px;">Long-Term Health Metrics & Milestones</h2>
+          <button class="btn btn-ghost" onclick="openMetricsModal()">✎ Edit</button>
+        </div>
+        <div class="metrics-pills" style="margin-bottom:10px;">
+          <div class="metric-pill">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:600;margin-bottom:3px;">⚖️ Weight Goal</div>
+            <div class="mono" style="font-weight:700;font-size:14px;">${Number(profile.currentWeightKg).toFixed(1)} → ${Number(profile.targetWeightKg).toFixed(1)} kg</div>
+          </div>
+          <div class="metric-pill">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:600;margin-bottom:3px;">💧 Hydration</div>
+            <div class="mono" style="font-weight:700;font-size:14px;">${Number(profile.dailyWaterTargetLiters).toFixed(1)} L / day</div>
+          </div>
+        </div>
+        <div style="background:color-mix(in srgb, var(--tertiary-container) 60%, var(--surface));border-radius:14px;padding:12px;">
+          <div style="font-weight:700;font-size:13px;color:var(--on-tertiary-container);margin-bottom:3px;">
+            ${escapeHtml(profile.day10MilestoneTitle)} (Target: Day ${cpDay})
+          </div>
+          <div class="page-subtitle">${escapeHtml(profile.day10MilestoneNotes)}</div>
+        </div>
+      `;
+
+      // Yearly 12-month stats
+      const yearlyPcts = [];
+      let cardsHtml = "";
+      for (let m = 0; m < 12; m++) {
+        const ms = computeMonthStats(ui.year, m);
+        const possible = store.habits.length * ms.totalDays;
+        const pctExact = possible > 0 ? (ms.totalDoneChecks / possible) * 100 : 0;
+        yearlyPcts.push(pctExact);
+        cardsHtml += `
+          <div class="month-card ${m === ui.month ? "current" : ""}" onclick="jumpToMonthInHabits(${m})">
+            <div class="row-between" style="margin-bottom:6px;">
+              <strong style="color:var(--primary);font-size:15px;">${MONTH_NAMES[m]}</strong>
+              <span class="mono" style="font-size:12px;font-weight:700;">${pctExact.toFixed(1)}%</span>
+            </div>
+            <div class="page-subtitle">Completed: ${ms.totalDoneChecks}</div>
+            <div style="font-size:12px;color:var(--secondary);margin-bottom:8px;">
+              ${ms.avgDailyCalories > 0 ? `Avg: ${ms.avgDailyCalories} kcal` : "Calories: --"}
+            </div>
+            <div class="progress-track" style="height:6px;">
+              <div class="progress-fill" style="width:${Math.min(100, pctExact)}%"></div>
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById("monthsBreakdownGrid").innerHTML = cardsHtml;
+      document.getElementById("yearlyChartSubtitle").textContent = `${ui.year} Monthly Completion % (Jan – Dec)`;
+
+      drawSmoothAreaChart("yearlyHabitCanvas", yearlyPcts, MONTH_SHORT, ui.month, -1);
+    }
+
+    /* Offline HiDPI HTML5 Canvas Charts (Zero CDN!) */
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function setupCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function drawSmoothAreaChart(canvasId, values, labels, highlightIndex, milestoneDayNumber) {
+      const setup = setupCanvas(canvasId);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const primary = getCssVar("--primary");
+      const tertiary = getCssVar("--tertiary");
+      const surface = getCssVar("--surface");
+      const gridColor = getCssVar("--border-light");
+      const textMuted = getCssVar("--text-muted");
+
+      const padL = 38, padR = 12, padT = 14, padB = 26;
+      const cw = Math.max(10, w - padL - padR);
+      const ch = Math.max(10, h - padT - padB);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Horizontal Gridlines & Y Labels
+      ctx.font = "600 10px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      [0, 50, 100].forEach(val => {
+        const y = padT + ch * (1 - val / 100);
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + cw, y);
+        ctx.stroke();
+
+        ctx.fillStyle = textMuted;
+        ctx.fillText(val + "%", padL - 6, y);
+      });
+
+      if (!values.length) return;
+
+      const stepX = values.length > 1 ? cw / (values.length - 1) : cw;
+      const pts = values.map((v, i) => ({
+        x: values.length > 1 ? padL + i * stepX : padL + cw / 2,
+        y: padT + ch * (1 - Math.max(0, Math.min(100, v)) / 100)
+      }));
+
+      // Fill Gradient
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + ch);
+      grad.addColorStop(0, primary + "55");
+      grad.addColorStop(1, primary + "05");
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, padT + ch);
+      ctx.lineTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        const cx = (pts[i - 1].x + pts[i].x) / 2;
+        ctx.bezierCurveTo(cx, pts[i - 1].y, cx, pts[i].y, pts[i].x, pts[i].y);
+      }
+      ctx.lineTo(pts[pts.length - 1].x, padT + ch);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Stroke Curve
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        const cx = (pts[i - 1].x + pts[i].x) / 2;
+        ctx.bezierCurveTo(cx, pts[i - 1].y, cx, pts[i].y, pts[i].x, pts[i].y);
+      }
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Points & Highlight
+      pts.forEach((pt, idx) => {
+        if (idx === highlightIndex) {
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = primary + "66";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(pt.x, padT);
+          ctx.lineTo(pt.x, padT + ch);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = surface;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = tertiary;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (values.length <= 12) {
+          ctx.fillStyle = surface;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = primary;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // X Axis Labels
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const indices = labels.length <= 12
+        ? labels.map((_, i) => i)
+        : [0, 4, 9, 14, 19, 24, labels.length - 1].filter((v, i, a) => v < labels.length && a.indexOf(v) === i);
+
+      indices.forEach(idx => {
+        const isMilestone = milestoneDayNumber > 0 && labels[idx] === String(milestoneDayNumber);
+        ctx.fillStyle = isMilestone ? tertiary : textMuted;
+        ctx.font = (isMilestone ? "700" : "500") + " 10px ui-monospace, monospace";
+        ctx.fillText(labels[idx], pts[idx].x, padT + ch + 8);
+      });
+    }
+
+    function drawCalorieBarChart(canvasId, dailyCalories, goal, highlightIdx) {
+      const setup = setupCanvas(canvasId);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const secondary = getCssVar("--secondary");
+      const primary = getCssVar("--primary");
+      const tertiary = getCssVar("--tertiary");
+      const error = getCssVar("--error");
+      const emptyColor = getCssVar("--surface-variant");
+      const textMuted = getCssVar("--text-muted");
+
+      const padL = 42, padR = 10, padT = 12, padB = 24;
+      const cw = Math.max(10, w - padL - padR);
+      const ch = Math.max(10, h - padT - padB);
+      const maxVal = Math.max(...dailyCalories, Math.round(goal * 1.2), 1000);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Y-axis ticks
+      ctx.font = "600 10px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = textMuted;
+      ctx.fillText(String(maxVal), padL - 6, padT);
+      ctx.fillText("0", padL - 6, padT + ch);
+
+      const count = Math.max(1, dailyCalories.length);
+      const slotW = cw / count;
+      const barW = Math.max(3, slotW * 0.65);
+
+      dailyCalories.forEach((cal, idx) => {
+        const x = padL + idx * slotW + (slotW - barW) / 2;
+        const ratio = Math.min(1, cal / maxVal);
+        const bh = cal > 0 ? Math.max(4, ch * ratio) : 3;
+        const y = padT + ch - bh;
+
+        ctx.fillStyle = cal === 0 ? emptyColor : (idx === highlightIdx ? tertiary : (cal > goal ? error : secondary));
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, y, barW, bh, 3) : ctx.rect(x, y, barW, bh);
+        ctx.fill();
+      });
+
+      // Goal Dashed Line
+      const goalY = padT + ch * (1 - Math.min(1, goal / maxVal));
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(padL, goalY);
+      ctx.lineTo(padL + cw, goalY);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = primary;
+      ctx.textAlign = "right";
+      ctx.fillText(String(goal), padL - 6, goalY);
+
+      // X-axis day ticks
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const ticks = [1, 5, 10, 15, 20, 25, count].filter((v, i, a) => v <= count && a.indexOf(v) === i);
+      ticks.forEach(d => {
+        const x = padL + (d - 1) * slotW + slotW / 2;
+        ctx.fillStyle = d === 10 ? tertiary : textMuted;
+        ctx.font = (d === 10 ? "700" : "500") + " 10px ui-monospace, monospace";
+        ctx.fillText(String(d), x, padT + ch + 7);
+      });
+    }
+
+    /* Modals */
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openHabitModal(habitId) {
+      ui.editingHabitId = habitId;
+      const habit = habitId ? store.habits.find(h => h.id === habitId) : null;
+      document.getElementById("habitModalTitle").textContent = habit ? "Edit Habit & Milestone" : "Add New Habit";
+      document.getElementById("habitNameInput").value = habit ? habit.name : "";
+      ui.selectedHabitCategory = habit ? habit.category : "Fitness";
+      document.getElementById("habitGoalInput").value = habit && habit.goalDaysPerMonth > 0 ? habit.goalDaysPerMonth : "";
+      document.getElementById("habitNoteInput").value = habit ? (habit.milestoneNote || "") : "";
+      document.getElementById("habitSpotlightInput").checked = habit ? Boolean(habit.isMilestoneSpotlight) : false;
+      document.getElementById("deleteHabitBtn").style.display = habit ? "inline-flex" : "none";
+      renderHabitCategoryPicker();
+      openModal("habitModal");
+    }
+
+    function renderHabitCategoryPicker() {
+      document.getElementById("habitCategoryPicker").innerHTML = HABIT_CATEGORIES.map(c => `
+        <button type="button" class="chip-option ${ui.selectedHabitCategory === c ? "selected" : ""}" onclick="selectHabitCat('${c}')">${c}</button>
+      `).join("");
+    }
+
+    function selectHabitCat(cat) {
+      ui.selectedHabitCategory = cat;
+      renderHabitCategoryPicker();
+    }
+
+    function setGoalPreset(val) {
+      document.getElementById("habitGoalInput").value = val;
+    }
+
+    function saveHabitFromModal() {
+      const name = document.getElementById("habitNameInput").value.trim();
+      if (!name) return;
+      const goalVal = parseInt(document.getElementById("habitGoalInput").value, 10);
+      const goalDaysPerMonth = Number.isFinite(goalVal) && goalVal >= 1 && goalVal <= 31 ? goalVal : 0;
+      const milestoneNote = document.getElementById("habitNoteInput").value.trim();
+      const isMilestoneSpotlight = document.getElementById("habitSpotlightInput").checked;
+
+      if (ui.editingHabitId) {
+        store.habits = store.habits.map(h =>
+          h.id === ui.editingHabitId
+            ? { ...h, name, category: ui.selectedHabitCategory, goalDaysPerMonth, milestoneNote, isMilestoneSpotlight }
+            : h
+        );
+      } else {
+        const nextId = Math.max(0, ...store.habits.map(h => h.id)) + 1;
+        store.habits.push({
+          id: nextId,
+          name,
+          category: ui.selectedHabitCategory,
+          goalDaysPerMonth,
+          milestoneNote,
+          isMilestoneSpotlight
+        });
+      }
+      persist();
+      closeModal("habitModal");
+      renderAll();
+    }
+
+    function deleteEditingHabit() {
+      if (!ui.editingHabitId) return;
+      store.habits = store.habits.filter(h => h.id !== ui.editingHabitId);
+      persist();
+      closeModal("habitModal");
+      renderAll();
+    }
+
+    function openMealModal(mealId) {
+      ui.editingMealId = mealId;
+      const meal = mealId ? store.calories.find(m => m.id === mealId) : null;
+      document.getElementById("mealModalTitle").textContent = meal ? "Edit Meal Entry" : "Log Meal Calories";
+      document.getElementById("mealNameInput").value = meal ? meal.mealName : "";
+      ui.selectedMealType = meal ? meal.mealType : "Lunch";
+      document.getElementById("mealCaloriesInput").value = meal ? meal.calories : "";
+      document.getElementById("mealProteinInput").value = meal && meal.protein ? meal.protein : "";
+      document.getElementById("mealCarbsInput").value = meal && meal.carbs ? meal.carbs : "";
+      document.getElementById("mealFatInput").value = meal && meal.fat ? meal.fat : "";
+      renderMealTypePicker();
+      openModal("mealModal");
+    }
+
+    function renderMealTypePicker() {
+      document.getElementById("mealTypePicker").innerHTML = MEAL_TYPES.map(t => `
+        <button type="button" class="chip-option ${ui.selectedMealType === t ? "selected" : ""}" onclick="selectMealType('${t}')">${t}</button>
+      `).join("");
+    }
+
+    function selectMealType(type) {
+      ui.selectedMealType = type;
+      renderMealTypePicker();
+    }
+
+    function saveMealFromModal() {
+      const mealName = document.getElementById("mealNameInput").value.trim();
+      const calories = parseInt(document.getElementById("mealCaloriesInput").value, 10);
+      if (!mealName || !Number.isFinite(calories) || calories <= 0) return;
+
+      const protein = parseInt(document.getElementById("mealProteinInput").value, 10) || 0;
+      const carbs = parseInt(document.getElementById("mealCarbsInput").value, 10) || 0;
+      const fat = parseInt(document.getElementById("mealFatInput").value, 10) || 0;
+
+      if (ui.editingMealId) {
+        store.calories = store.calories.map(m =>
+          m.id === ui.editingMealId
+            ? { ...m, mealName, mealType: ui.selectedMealType, calories, protein, carbs, fat }
+            : m
+        );
+      } else {
+        store.calories.push({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          year: ui.year,
+          month: ui.month,
+          day: ui.day,
+          mealName,
+          mealType: ui.selectedMealType,
+          calories,
+          protein,
+          carbs,
+          fat,
+          createdAt: Date.now()
+        });
+      }
+      persist();
+      closeModal("mealModal");
+      renderAll();
+    }
+
+    function openMetricsModal() {
+      const p = store.profile;
+      document.getElementById("metricCalGoal").value = p.dailyCalorieGoal;
+      document.getElementById("metricProtGoal").value = p.dailyProteinGoal;
+      document.getElementById("metricCurrWeight").value = p.currentWeightKg;
+      document.getElementById("metricTargetWeight").value = p.targetWeightKg;
+      document.getElementById("metricWater").value = p.dailyWaterTargetLiters;
+      document.getElementById("metricMilestoneDay").value = p.day10CheckpointDay;
+      document.getElementById("metricMilestoneTitle").value = p.day10MilestoneTitle;
+      document.getElementById("metricMilestoneNotes").value = p.day10MilestoneNotes;
+      openModal("metricsModal");
+    }
+
+    function saveMetricsFromModal() {
+      const p = store.profile;
+      const cal = parseInt(document.getElementById("metricCalGoal").value, 10);
+      const prot = parseInt(document.getElementById("metricProtGoal").value, 10);
+      const cw = parseFloat(document.getElementById("metricCurrWeight").value);
+      const tw = parseFloat(document.getElementById("metricTargetWeight").value);
+      const water = parseFloat(document.getElementById("metricWater").value);
+      const mDay = parseInt(document.getElementById("metricMilestoneDay").value, 10);
+      const mTitle = document.getElementById("metricMilestoneTitle").value.trim();
+      const mNotes = document.getElementById("metricMilestoneNotes").value.trim();
+
+      store.profile = {
+        dailyCalorieGoal: Number.isFinite(cal) ? Math.max(800, Math.min(8000, cal)) : p.dailyCalorieGoal,
+        dailyProteinGoal: Number.isFinite(prot) ? Math.max(20, Math.min(400, prot)) : p.dailyProteinGoal,
+        currentWeightKg: Number.isFinite(cw) ? Math.max(25, Math.min(300, cw)) : p.currentWeightKg,
+        targetWeightKg: Number.isFinite(tw) ? Math.max(25, Math.min(300, tw)) : p.targetWeightKg,
+        dailyWaterTargetLiters: Number.isFinite(water) ? Math.max(0.5, Math.min(12, water)) : p.dailyWaterTargetLiters,
+        day10CheckpointDay: Number.isFinite(mDay) ? Math.max(1, Math.min(31, mDay)) : 10,
+        day10MilestoneTitle: mTitle || p.day10MilestoneTitle,
+        day10MilestoneNotes: mNotes
+      };
+      persist();
+      closeModal("metricsModal");
+      renderAll();
+    }
+
+    /* Export / Import Offline JSON Backup */
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `to-do-trakar-backup-${ui.year}-${ui.month + 1}-${ui.day}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (parsed && Array.isArray(parsed.habits)) {
+            store = {
+              habits: parsed.habits,
+              habitLogs: parsed.habitLogs || {},
+              calories: Array.isArray(parsed.calories) ? parsed.calories : [],
+              profile: { ...defaultProfile(), ...(parsed.profile || {}) }
+            };
+            persist();
+            renderAll();
+          }
+        } catch (e) {}
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function renderChartsOnly() {
+      if (ui.tab === "habits") renderHabitsTab();
+      else if (ui.tab === "calories") renderCaloriesTab();
+      else renderDashboardTab();
+    }
+
+    function renderAll() {
+      if (ui.tab === "habits") renderHabitsTab();
+      else if (ui.tab === "calories") renderCaloriesTab();
+      else renderDashboardTab();
+    }
+
+    // Close modals when clicking backdrop
+    document.querySelectorAll(".modal-backdrop").forEach(bd => {
+      bd.addEventListener("click", e => {
+        if (e.target === bd) bd.classList.remove("open");
+      });
+    });
+
+    window.addEventListener("resize", () => renderChartsOnly());
+
+    initTheme();
+    renderAll();
+  </script>
+</body>
+</html>
